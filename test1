@@ -1,0 +1,3 @@
+curl -sS \
+  -H "Authorization: Bearer $ARC_API_KEY" \
+  https://llm-api.arc.vt.edu/api/v1/models | jq -r '.data[].id'
