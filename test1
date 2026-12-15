@@ -157,7 +157,120 @@ dateList.evaluate(function(dates) {
 });
 
 
+// ============================================================
+// OpenET eeMETRIC v2.1
+// December 2016 — Missing monthly export
+// ============================================================
 
+// 1. Study area
+var studyArea = ee.Geometry.Rectangle([
+  -80.540995, 37.279188,
+  -78.112201, 39.187576
+]);
+
+Map.centerObject(studyArea, 8);
+Map.addLayer(studyArea, {color: 'green'}, 'Study Area');
+
+// 2. OpenET eeMETRIC v2.1
+var collection = ee.ImageCollection(
+  'projects/openet/assets/eemetric/conus/gridmet/monthly/v2_1'
+)
+.filterBounds(studyArea)
+.filterDate('2016-12-01', '2017-01-01');
+
+// 3. Inspect available images
+print('Number of images:', collection.size());
+print('Image IDs:', collection.aggregate_array('system:index'));
+print('Collection:', collection);
+
+// 4. Check image availability
+var imageCount = collection.size().getInfo();
+
+if (imageCount === 0) {
+
+  print('WARNING: No December 2016 image available.');
+
+} else {
+
+  var firstImage = ee.Image(collection.first());
+
+  print('Image metadata:', firstImage);
+  print('Available bands:', firstImage.bandNames());
+  print('ET scale factor:', firstImage.get('scale_factor_et'));
+  print('ET units:', firstImage.get('units_et'));
+
+  // 5. Preserve original projection
+  var projection = firstImage.select('et')
+    .projection()
+    .getInfo();
+
+  print('Projection:', projection);
+
+  // Use mosaic if multiple spatial tiles exist
+  var image = imageCount === 1
+    ? firstImage
+    : collection.sort('system:index').mosaic();
+
+  var et = image.select('et').toFloat();
+
+  // 6. Visualize ET
+  Map.addLayer(
+    et.clip(studyArea),
+    {
+      min: 0,
+      max: 100,
+      palette: [
+        'ffffff',
+        'ffffcc',
+        'a1dab4',
+        '41b6c4',
+        '2c7fb8',
+        '253494'
+      ]
+    },
+    'December 2016 ET'
+  );
+
+  // 7. Visualize missing pixels
+  var missing = et.mask().unmask(0).eq(0);
+
+  Map.addLayer(
+    missing.selfMask().clip(studyArea),
+    {palette: ['red']},
+    'Missing ET pixels'
+  );
+
+  // 8. Visualize observation count
+  Map.addLayer(
+    image.select('count').clip(studyArea),
+    {
+      min: 0,
+      max: 6,
+      palette: ['red', 'orange', 'yellow', 'green']
+    },
+    'Observation count'
+  );
+
+  // 9. Export ET
+  Export.image.toDrive({
+    image: et.clip(studyArea),
+    description: 'OpenET_VA_Box_ET_2016_12',
+    folder: 'GEE_OpenET_CustomBox',
+    fileNamePrefix: 'OpenET_VA_Box_ET_2016_12',
+    region: studyArea,
+    crs: projection.crs,
+    crsTransform: projection.transform,
+    maxPixels: 1e13,
+    fileFormat: 'GeoTIFF',
+    fileDimensions: 25600,
+    formatOptions: {
+      cloudOptimized: true
+    }
+  });
+
+  print('December 2016 export ready.');
+
+}
 
 
 
