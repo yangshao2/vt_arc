@@ -96,3 +96,31 @@ Save the comprehensive review in Logs/manuscript_review.md.
 
 Do not modify the original manuscript or generate a revised manuscript at this stage. Do not fabricate citations or results.
 
+
+
+
+Based on your previous manuscript review, directly revise the original manuscript.
+
+Please exercise independent scientific judgment rather than mechanically implementing every recommendation.
+
+Requirements:
+
+- Address the most important scientific and methodological concerns that can be resolved using existing information.
+- Improve the scientific narrative, novelty, and presentation of research contributions.
+- Strengthen the Introduction and Discussion.
+- Improve academic writing, clarity, conciseness, and logical flow.
+- Preserve all original quantitative results, figures, tables, equations, and citations.
+- Preserve the original Word formatting and document structure wherever possible.
+- Do not fabricate references, experimental results, or methodological details.
+- Identify unresolved issues requiring additional analysis or data in a separate document.
+- Avoid unnecessary rewriting of sections that are already well written.
+
+Produce the following deliverables:
+
+1. Manuscript/revised_manuscript.docx
+2. Logs/revision_summary.md
+3. Logs/remaining_issues.md
+
+Work directly from a copy of the original Word document rather than reconstructing it from extracted plain text. Keep the original manuscript unchanged.
+
+Verify the completeness and integrity of the revised Word document before finishing.
