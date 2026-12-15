@@ -30,3 +30,5 @@ curl -sS https://api.openai.com/v1/models \
 
 (umask 077; printf 'export OPENAI_API_KEY=%q\n' \
 "$OPENAI_API_KEY" > ~/.config/research-agent/credentials)
+
+echo 'source ~/.config/research-agent/credentials' >> ~/.bashrc
