@@ -272,6 +272,128 @@ if (imageCount === 0) {
 
 }
 
+// ============================================================
+// OpenET eeMETRIC v2.1
+// Spatial tile and missing-data diagnostics
+// ============================================================
 
+var studyArea = ee.Geometry.Rectangle([
+  -80.540995, 37.279188,
+  -78.112201, 39.187576
+]);
+
+Map.centerObject(studyArea, 8);
+
+// Change these dates for additional testing
+var startDate = '2016-12-01';
+var endDate   = '2017-01-01';
+
+var collection = ee.ImageCollection(
+  'projects/openet/assets/eemetric/conus/gridmet/monthly/v2_1'
+)
+.filterBounds(studyArea)
+.filterDate(startDate, endDate)
+.sort('system:index');
+
+print('Number of images:', collection.size());
+print('Image IDs:', collection.aggregate_array('system:index'));
+
+// Individual tiles
+var images = collection.toList(collection.size());
+
+var tile17 = ee.Image(images.get(0)).select('et');
+var tile18 = ee.Image(images.get(1)).select('et');
+
+// Monthly mosaic
+// Give priority to Zone 17 where both tiles are valid
+var mosaic = collection
+  .sort('system:index', false)
+  .select('et')
+  .mosaic();
+
+// Visualization
+var vis = {
+  min: 0,
+  max: 100,
+  palette: [
+    'ffffff',
+    'ffffcc',
+    'a1dab4',
+    '41b6c4',
+    '2c7fb8',
+    '253494'
+  ]
+};
+
+Map.addLayer(tile17.clip(studyArea), vis,
+  'Tile 17S ET', false);
+
+Map.addLayer(tile18.clip(studyArea), vis,
+  'Tile 18S ET', false);
+
+Map.addLayer(mosaic.clip(studyArea), vis,
+  'Mosaicked ET', true);
+
+// Valid coverage masks
+function validMask(image) {
+  return image.mask()
+    .unmask(0, false)
+    .gt(0)
+    .clip(studyArea);
+}
+
+var valid17 = validMask(tile17);
+var valid18 = validMask(tile18);
+var validMosaic = validMask(mosaic);
+
+// Pixels recovered from tile 18
+var recovered = valid18.and(valid17.not());
+
+Map.addLayer(
+  recovered.selfMask(),
+  {palette: ['00ffff']},
+  'Pixels recovered by mosaicking'
+);
+
+// Remaining missing pixels
+Map.addLayer(
+  validMosaic.not().selfMask(),
+  {palette: ['ff0000']},
+  'Remaining missing pixels'
+);
+
+// Calculate valid coverage percentage
+function coverage(mask, label) {
+
+  var result = mask.rename('valid').reduceRegion({
+    reducer: ee.Reducer.mean(),
+    geometry: studyArea,
+    crs: 'EPSG:32617',
+    scale: 30,
+    maxPixels: 1e9,
+    tileScale: 4
+  });
+
+  print(
+    label,
+    ee.Number(result.get('valid')).multiply(100)
+  );
+}
+
+coverage(valid17, 'Tile 17S coverage (%)');
+coverage(valid18, 'Tile 18S coverage (%)');
+coverage(validMosaic, 'Mosaic coverage (%)');
+coverage(recovered, 'Additional coverage (%)');
+
+// Projection information
+print('Tile 17 projection:', tile17.projection());
+print('Tile 18 projection:', tile18.projection());
+
+// Study area boundary
+Map.addLayer(
+  studyArea,
+  {color: 'green'},
+  'Study Area'
+);
 
 
