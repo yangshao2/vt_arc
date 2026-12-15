@@ -1,3 +1,6 @@
+chmod 600 ~/api_key.txt
+export OPENAI_API_KEY=$(tr -d '\r\n' < ~/api_key.txt)
+
 curl -sS https://api.openai.com/v1/models \
   -H "Authorization: Bearer $OPENAI_API_KEY" \
   | jq -r '.data[].id'
