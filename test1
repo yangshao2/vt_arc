@@ -99,28 +99,66 @@ Do not modify the original manuscript or generate a revised manuscript at this s
 
 
 
-Based on your previous manuscript review, directly revise the original manuscript.
+// 1) Define the Custom Bounding Box
+// Syntax: ee.Geometry.Rectangle([minLon, minLat, maxLon, maxLat])
+var studyArea = ee.Geometry.Rectangle([
+  -80.540995, 37.279188, 
+  -78.112201, 39.187576
+]);
 
-Please exercise independent scientific judgment rather than mechanically implementing every recommendation.
+Map.centerObject(studyArea, 8);
+Map.addLayer(studyArea, {color: 'green'}, 'Custom Study Area');
 
-Requirements:
+// 2) Load OpenET Collection
+var collection = ee.ImageCollection('projects/openet/assets/eemetric/conus/gridmet/monthly/v2_1')
+  .filterBounds(studyArea);
 
-- Address the most important scientific and methodological concerns that can be resolved using existing information.
-- Improve the scientific narrative, novelty, and presentation of research contributions.
-- Strengthen the Introduction and Discussion.
-- Improve academic writing, clarity, conciseness, and logical flow.
-- Preserve all original quantitative results, figures, tables, equations, and citations.
-- Preserve the original Word formatting and document structure wherever possible.
-- Do not fabricate references, experimental results, or methodological details.
-- Identify unresolved issues requiring additional analysis or data in a separate document.
-- Avoid unnecessary rewriting of sections that are already well written.
+// 3) Set date range
+var startDate = '2016-11-01';
+var endDate   = '2017-02-01';
+var monthly = collection.filterDate(startDate, endDate).sort('system:time_start');
 
-Produce the following deliverables:
+// 4) Get Projection Info
+var firstImage = ee.Image(monthly.first());
+var projection = firstImage.select('et').projection().getInfo();
+var sourceCRS = projection.crs;
+var sourceTransform = projection.transform;
 
-1. Manuscript/revised_manuscript.docx
-2. Logs/revision_summary.md
-3. Logs/remaining_issues.md
+// 5) Export logic
+var imageList = monthly.toList(monthly.size());
+var dateList = monthly.aggregate_array('system:time_start');
 
-Work directly from a copy of the original Word document rather than reconstructing it from extracted plain text. Keep the original manuscript unchanged.
+print('Preparing ' + monthly.size().getInfo() + ' tasks for Custom Box...');
 
-Verify the completeness and integrity of the revised Word document before finishing.
+dateList.evaluate(function(dates) {
+  for (var i = 0; i < dates.length; i++) {
+    var img = ee.Image(imageList.get(i));
+    
+    var d = new Date(dates[i]);
+    var dateString = d.getFullYear() + '_' + ("0" + (d.getMonth() + 1)).slice(-2);
+
+    Export.image.toDrive({
+      image: img.select(['et']).toFloat().clip(studyArea),
+      description: 'OpenET_VA_Box_ET_' + dateString,
+      folder: 'GEE_OpenET_CustomBox',
+      fileNamePrefix: 'OpenET_VA_Box_ET_' + dateString,
+      region: studyArea, // Using the rectangle directly
+      crs: sourceCRS,
+      crsTransform: sourceTransform,
+      maxPixels: 1e13,
+      fileFormat: 'GeoTIFF',
+      fileDimensions: 25600, 
+      formatOptions: {
+        cloudOptimized: true
+      }
+    });
+  }
+  print('Tasks ready. Use the console script to "Run All".');
+});
+
+
+
+
+
+
+
