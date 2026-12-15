@@ -69,3 +69,30 @@ echo 'source ~/.config/research-agent/credentials' >> ~/.bashrc
 - Ask before installing software.
 - Ask before executing commands or modifying files.
 - Stay within the designated project directory.
+
+
+Read AGENTS.md and thoroughly examine the research manuscript in the Original directory.
+
+Act as an experienced remote sensing and GIS scientist and a reviewer for a high-quality scientific journal.
+
+Conduct a comprehensive manuscript evaluation focusing on:
+
+1. Scientific novelty and significance.
+2. Research questions and scientific contributions.
+3. Organization and logical flow of the manuscript.
+4. Methodological soundness and experimental design.
+5. Adequacy of validation and statistical analyses.
+6. Consistency between reported results, tables, figures, and conclusions.
+7. Unsupported claims and methodological limitations.
+8. Quality of scientific writing and discussion.
+9. Suitability for publication in a high-quality journal.
+10. Specific recommendations for improving the manuscript.
+
+Distinguish fundamental scientific problems from minor writing and presentation issues. Prioritize recommendations by importance.
+
+Provide specific references to sections, tables, and figures when identifying problems.
+
+Save the comprehensive review in Logs/manuscript_review.md.
+
+Do not modify the original manuscript or generate a revised manuscript at this stage. Do not fabricate citations or results.
+
